@@ -1,6 +1,18 @@
 from django.contrib import admin
 
-from .models import Payment
+from .models import MpesaConfig, Payment
+
+
+@admin.register(MpesaConfig)
+class MpesaConfigAdmin(admin.ModelAdmin):
+    list_display = ["environment", "shortcode", "paybill", "till_number", "updated_at"]
+
+    def has_add_permission(self, request):
+        # Singleton: only one instance allowed.
+        return not MpesaConfig.objects.exists()
+
+    def has_delete_permission(self, request, obj=None):
+        return False
 
 
 @admin.register(Payment)

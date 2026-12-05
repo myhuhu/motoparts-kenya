@@ -39,5 +39,33 @@ class Payment(models.Model):
     class Meta:
         ordering = ["-created_at"]
 
+class MpesaConfig(models.Model):
+    """Singleton-ish config for Daraja credentials, editable from Django admin."""
+
+    ENV_CHOICES = [("sandbox", "Sandbox"), ("production", "Production")]
+
+    consumer_key = models.CharField(max_length=200, blank=True)
+    consumer_secret = models.CharField(max_length=200, blank=True)
+    shortcode = models.CharField(max_length=20, default="174379")
+    passkey = models.CharField(max_length=200, blank=True)
+    callback_url = models.URLField(max_length=500, blank=True)
+    environment = models.CharField(max_length=20, choices=ENV_CHOICES, default="sandbox")
+    paybill = models.CharField(max_length=20, blank=True)
+    till_number = models.CharField(max_length=20, blank=True)
+    phone_number = models.CharField(max_length=20, blank=True, help_text="Receiving number")
+
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = "M-Pesa config"
+        verbose_name_plural = "M-Pesa config"
+
     def __str__(self):
-        return f"Payment({self.order.order_number}, {self.status})"
+        return f"MpesaConfig({self.environment}, {self.shortcode})"
+
+    @classmethod
+    def get(cls):
+        obj = cls.objects.first()
+        if obj is None:
+            obj = cls.objects.create()
+        return obj
