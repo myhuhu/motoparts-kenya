@@ -3,6 +3,10 @@ import logging
 import os
 import pymysql
 pymysql.install_as_MySQLdb()
+try:
+    import dj_database_url
+except Exception:
+    dj_database_url = None
 from datetime import timedelta
 from pathlib import Path
 from dotenv import load_dotenv
@@ -39,6 +43,7 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+    "whitenoise.middleware.WhiteNoiseMiddleware",
     "corsheaders.middleware.CorsMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
@@ -70,7 +75,11 @@ WSGI_APPLICATION = "config.wsgi.application"
 ASGI_APPLICATION = "config.asgi.application"
 
 # Use MySQL in production; SQLite fallback for quick local testing without MySQL installed.
-if os.getenv("USE_SQLITE", "False") == "True":
+# Railway provides DATABASE_URL; honor it when present.
+_database_url = os.getenv("DATABASE_URL", "").strip()
+if _database_url and dj_database_url is not None:
+    DATABASES = {"default": dj_database_url.parse(_database_url, conn_max_age=600)}
+elif os.getenv("USE_SQLITE", "False") == "True":
     DATABASES = {
         "default": {
             "ENGINE": "django.db.backends.sqlite3",
@@ -106,6 +115,7 @@ USE_TZ = True
 
 STATIC_URL = "static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
+STATICFILES_STORAGE = "whitenoise.storage.CompressedManifestStaticFilesStorage"
 
 MEDIA_URL = "/media/"
 MEDIA_ROOT = BASE_DIR / "media"
@@ -139,6 +149,10 @@ CORS_ALLOWED_ORIGINS = os.getenv(
     "CORS_ALLOWED_ORIGINS", "http://localhost:5173"
 ).split(",")
 CORS_ALLOW_CREDENTIALS = True
+
+CSRF_TRUSTED_ORIGINS = os.getenv(
+    "CSRF_TRUSTED_ORIGINS", "http://localhost:5173"
+).split(",")
 
 # --- M-Pesa Daraja settings ---
 MPESA_CONSUMER_KEY = os.getenv("MPESA_CONSUMER_KEY", "")

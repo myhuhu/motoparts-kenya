@@ -1,7 +1,9 @@
 import axios from "axios";
 
+const API_BASE = import.meta.env.VITE_API_URL || "";
+
 const api = axios.create({
-  baseURL: "/api",
+  baseURL: `${API_BASE}/api`,
   headers: { "Content-Type": "application/json" },
 });
 
@@ -43,7 +45,7 @@ api.interceptors.response.use(
       isRefreshing = true;
 
       try {
-        const { data } = await axios.post("/api/auth/refresh/", { refresh: refreshToken });
+        const { data } = await axios.post(`${API_BASE}/api/auth/refresh/`, { refresh: refreshToken });
         localStorage.setItem("access_token", data.access);
         processQueue(null, data.access);
         originalRequest.headers.Authorization = `Bearer ${data.access}`;
