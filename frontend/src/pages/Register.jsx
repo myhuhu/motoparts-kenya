@@ -33,7 +33,7 @@ export default function Register() {
       <div className="w-full max-w-md">
         <div className="mb-6 text-center">
           <h1 className="font-display text-2xl font-semibold">Create Account</h1>
-          <p className="mt-1 text-sm text-white/50">Join MotoParts Kenya</p>
+          <p className="mt-1 text-sm text-white/50">Join BENFIKA MOTO.PARTS KENYA</p>
         </div>
         <form onSubmit={handleSubmit} className="card space-y-3 p-6">
           <div className="grid grid-cols-2 gap-3">

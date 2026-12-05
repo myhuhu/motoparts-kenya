@@ -56,7 +56,7 @@ export default function AdminLayout() {
             {menuOpen ? <X size={22} /> : <Menu size={22} />}
           </button>
           <h1 className="font-display text-xl font-semibold tracking-tight sm:text-2xl">
-            MotoParts Kenya <span className="text-white/40">—</span> {titleFor(location.pathname)}
+            BENFIKA MOTO.PARTS KENYA <span className="text-white/40">—</span> {titleFor(location.pathname)}
           </h1>
         </div>
         <div className="flex items-center gap-4">

@@ -33,7 +33,7 @@ export default function Navbar() {
     <header className="sticky top-0 z-40 bg-charcoal-950/95 backdrop-blur border-b border-white/10">
       <div className="container-page flex items-center justify-between h-16 gap-3 sm:gap-4">
         <Link to="/" className="font-display text-xl sm:text-2xl font-bold tracking-tight shrink-0">
-          Moto<span className="text-ember-500">Parts</span> Kenya
+          BENFIKA<span className="text-ember-500">MOTO.PARTS</span> KENYA
         </Link>
 
         <nav className="hidden xl:flex items-center gap-6 text-sm font-medium">

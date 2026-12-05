@@ -7,7 +7,7 @@ export default function Footer() {
       <div className="container-page py-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10">
         <div>
           <h3 className="font-display text-xl font-bold mb-3">
-            Moto<span className="text-ember-500">Parts</span> Kenya
+            BENFIKA<span className="text-ember-500">MOTO.PARTS</span> KENYA
           </h3>
           <p className="text-sm text-white/50 leading-relaxed">
             Genuine and compatible spare parts for Bajaj, Honda, TVS, Yamaha, Suzuki and electric
@@ -43,8 +43,8 @@ export default function Footer() {
           <h4 className="font-semibold mb-3 text-sm">Get in Touch</h4>
           <ul className="space-y-2 text-sm text-white/50">
             <li className="flex items-center gap-2"><MapPin size={14} /> Nairobi, Kenya</li>
-            <li className="flex items-center gap-2"><Phone size={14} /> +254 700 000 000</li>
-            <li className="flex items-center gap-2"><Mail size={14} /> support@motopartskenya.co.ke</li>
+            <li className="flex items-center gap-2"><Phone size={14} /> +254 795464476</li>
+            <li className="flex items-center gap-2"><Mail size={14} /> support@benfikamotopartskenya.co.ke</li>
           </ul>
         </div>
       </div>

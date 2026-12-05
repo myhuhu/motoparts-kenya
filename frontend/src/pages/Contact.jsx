@@ -19,8 +19,8 @@ export default function Contact() {
         <p className="text-white/60 mb-8">Have a question about a part or an order? Reach out to us.</p>
         <div className="space-y-4 text-sm text-white/70">
           <p className="flex items-center gap-3"><MapPin size={18} className="text-ember-500" /> Nairobi, Kenya</p>
-          <p className="flex items-center gap-3"><Phone size={18} className="text-ember-500" /> +254 700 000 000</p>
-          <p className="flex items-center gap-3"><Mail size={18} className="text-ember-500" /> support@motopartskenya.co.ke</p>
+          <p className="flex items-center gap-3"><Phone size={18} className="text-ember-500" /> +254 795464476</p>
+          <p className="flex items-center gap-3"><Mail size={18} className="text-ember-500" /> support@benfikamotopartskenya.co.ke</p>
         </div>
       </div>
       <form onSubmit={handleSubmit} className="card p-6 space-y-4">
