@@ -31,6 +31,8 @@ INSTALLED_APPS = [
     "rest_framework_simplejwt",
     "corsheaders",
     "django_filters",
+    "cloudinary",
+    "cloudinary_storage",
 
     "accounts",
     "products",
@@ -119,6 +121,13 @@ STATICFILES_STORAGE = "whitenoise.storage.CompressedManifestStaticFilesStorage"
 
 MEDIA_URL = "/media/"
 MEDIA_ROOT = BASE_DIR / "media"
+
+# Cloudinary (persistent media storage for Railway/production). Set CLOUDINARY_URL
+# (cloudinary://api_key:api_secret@cloud_name) in .env to enable; otherwise fall
+# back to local filesystem storage.
+if os.getenv("CLOUDINARY_URL", "").strip():
+    DEFAULT_FILE_STORAGE = "cloudinary_storage.storage.MediaCloudinaryStorage"
+    CLOUDINARY_STORAGE = {"CLOUDINARY_URL": os.getenv("CLOUDINARY_URL")}
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
