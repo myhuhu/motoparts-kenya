@@ -68,7 +68,7 @@ export default function Checkout() {
     try {
       const order = await orderService.create(form);
 
-      if (form.payment_method === "cod") {
+      if (form.payment_method === "cod" || form.payment_method === "card") {
         showToast("Order placed successfully.");
         navigate(`/order-success/${order.id}`);
         return;
@@ -126,14 +126,17 @@ export default function Checkout() {
               <input type="radio" name="payment_method" checked={form.payment_method === "cod"} onChange={() => update("payment_method", "cod")} className="accent-ember-500" />
               <span className="text-sm font-medium">Cash on Delivery</span>
             </label>
+            <label className="flex items-center gap-3 card p-4 cursor-pointer border-white/10 has-[:checked]:border-ember-500">
+              <input type="radio" name="payment_method" checked={form.payment_method === "card"} onChange={() => update("payment_method", "card")} className="accent-ember-500" />
+              <span className="text-sm font-medium">Card</span>
+            </label>
           </div>
         </div>
 
         <CartSummary
           subtotal={cart.subtotal}
           deliveryFee={deliveryFee}
-          ctaLabel={submitting ? "Processing..." : form.payment_method === "mpesa" ? "Pay with M-Pesa" : "Place Order"}
-          onCta={handleSubmit}
+          ctaLabel={submitting ? "Processing..." : form.payment_method === "mpesa" ? "Pay with M-Pesa" : "Place Order"}          onCta={handleSubmit}
           ctaDisabled={submitting}
         />
       </form>

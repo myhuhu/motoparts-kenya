@@ -4,7 +4,7 @@ import { Link, useParams } from "react-router-dom";
 import LoadingSpinner from "../components/LoadingSpinner";
 import { useToast } from "../context/ToastContext";
 import orderService from "../services/orderService";
-import { apiError } from "../utils/format";
+import { apiError, paymentMethodLabel } from "../utils/format";
 
 function formatKsh(value) {
   return `KSh ${Number(value).toLocaleString("en-KE")}`;
@@ -39,7 +39,7 @@ export default function OrderSuccess() {
       </p>
 
       <div className="card p-6 text-left space-y-2 text-sm mb-8">
-        <div className="flex justify-between"><span className="text-white/50">Payment Method</span><span>{order.payment_method === "mpesa" ? "M-Pesa" : "Cash on Delivery"}</span></div>
+        <div className="flex justify-between"><span className="text-white/50">Payment Method</span><span>{paymentMethodLabel(order.payment_method)}</span></div>
         <div className="flex justify-between"><span className="text-white/50">Delivery To</span><span>{order.town}, {order.county}</span></div>
         <div className="flex justify-between font-semibold border-t border-white/10 pt-2"><span>Total</span><span className="text-ember-500">{formatKsh(order.total)}</span></div>
       </div>

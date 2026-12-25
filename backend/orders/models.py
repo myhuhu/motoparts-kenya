@@ -69,6 +69,7 @@ class Order(models.Model):
     PAYMENT_METHOD_CHOICES = [
         ("mpesa", "M-Pesa"),
         ("cod", "Cash on Delivery"),
+        ("card", "Card"),
     ]
 
     user = models.ForeignKey(settings.AUTH_USER_MODEL, related_name="orders", on_delete=models.CASCADE)

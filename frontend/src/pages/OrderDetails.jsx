@@ -6,7 +6,7 @@ import Modal from "../components/Modal";
 import OrderStatus from "../components/OrderStatus";
 import { useToast } from "../context/ToastContext";
 import orderService from "../services/orderService";
-import { apiError } from "../utils/format";
+import { apiError, paymentMethodLabel } from "../utils/format";
 
 const STAGES = ["PENDING", "CONFIRMED", "PROCESSING", "SHIPPED", "DELIVERED"];
 const LABELS = { PENDING: "Order Placed", CONFIRMED: "Payment Confirmed", PROCESSING: "Processing", SHIPPED: "Shipped", DELIVERED: "Delivered" };
@@ -139,7 +139,7 @@ export default function OrderDetails() {
         <h2 className="font-display text-xl font-semibold text-white mb-3">Delivery Info</h2>
         <p>{order.first_name} {order.last_name} · {order.phone}</p>
         <p>{order.delivery_address}, {order.town}, {order.county}</p>
-        <p>Payment: {order.payment_method === "mpesa" ? "M-Pesa" : "Cash on Delivery"} — {order.payment_status}</p>
+        <p>Payment: {paymentMethodLabel(order.payment_method)} — {order.payment_status}</p>
       </div>
 
       <Modal open={showConfirm} onClose={() => setShowConfirm(false)} title="Confirm delivery?">

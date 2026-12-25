@@ -6,7 +6,7 @@ import Pagination from "../../components/Pagination";
 import { useToast } from "../../context/ToastContext";
 import adminService from "../../services/adminService";
 import { ORDER_STATUSES, PAYMENT_STATUSES } from "../../utils/constants";
-import { apiError, formatDate, formatKsh } from "../../utils/format";
+import { apiError, formatDate, formatKsh, paymentMethodLabel } from "../../utils/format";
 
 const PAY_COLORS = {
   SUCCESS: "bg-green-500/15 text-green-400",
@@ -103,7 +103,7 @@ export default function AdminOrders() {
                 <tr key={o.id}>
                   <td className="px-4 py-3"><Link to={`/orders/${o.id}`} className="font-medium hover:text-ember-500">{o.order_number}</Link><span className="block text-xs text-white/35">{formatDate(o.created_at)}</span></td>
                   <td className="px-4 py-3"><span>{o.first_name} {o.last_name}</span><span className="block text-xs text-white/35">{o.phone} · {o.town}</span></td>
-                  <td className="px-4 py-3">{formatKsh(o.total)}<span className="block text-xs text-white/35">{o.payment_method === "mpesa" ? "M-Pesa" : "Cash on delivery"}</span></td>
+                  <td className="px-4 py-3">{formatKsh(o.total)}<span className="block text-xs text-white/35">{paymentMethodLabel(o.payment_method)}</span></td>
                   <td className="px-4 py-3"><span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${PAY_COLORS[o.payment_status] || "bg-white/10 text-white/60"}`}>{o.payment_status}</span></td>
                   <td className="px-4 py-3">
                     <select value={o.order_status} onChange={(e) => changeStatus(o, e.target.value)} className="input-field !w-auto !py-1.5" aria-label={`Status for ${o.order_number}`}>

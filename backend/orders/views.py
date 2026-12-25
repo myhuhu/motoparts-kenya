@@ -2,6 +2,7 @@ from django.conf import settings
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404
 from django.template.loader import render_to_string
+from django.utils import timezone
 from rest_framework import generics, permissions, status
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -186,12 +187,109 @@ class ReceiptView(APIView):
         if order.user != request.user and not request.user.is_staff:
             return Response({"detail": "Not allowed."}, status=403)
 
+        if order.payment_status != "SUCCESS":
+            return Response(
+                {"detail": "Receipt is only available for paid orders."},
+                status=400,
+            )
+
         payment = order.payments.first()
         html = render_to_string(
             "orders/receipt.html",
             {"order": order, "payment": payment},
         )
         filename = f"MotoParts-Receipt-{order.order_number}.html"
+        response = HttpResponse(html, content_type="text/html")
+        response["Content-Disposition"] = f'attachment; filename="{filename}"'
+        return response
+
+
+class MonthlySalesBalanceSheetView(APIView):
+    """Staff-only: downloadable monthly sales balance sheet by product.
+
+    Aggregates paid / fulfilled orders (excludes failed and cancelled) by month
+    and product, rendered as a print-ready A4 sheet the browser can save as PDF.
+    """
+
+    permission_classes = [permissions.IsAdminUser]
+
+    def get(self, request):
+        from collections import OrderedDict
+
+        qs = (
+            Order.objects.filter(payment_status="SUCCESS")
+            .exclude(order_status="CANCELLED")
+            .prefetch_related("items")
+            .order_by("-created_at")
+        )
+
+        months = OrderedDict()
+        grand_total_qty = 0
+        grand_total_revenue = 0
+
+        for order in qs:
+            key = (order.created_at.year, order.created_at.month)
+            if key not in months:
+                months[key] = {
+                    "year": order.created_at.year,
+                    "month": order.created_at.month,
+                    "items": {},
+                    "total": 0,
+                    "total_qty": 0,
+                }
+            entry = months[key]
+            sold_at = order.created_at.strftime("%d %b %Y, %H:%M")
+            for item in order.items.all():
+                name = item.product_name
+                if name not in entry["items"]:
+                    entry["items"][name] = {
+                        "product_name": name,
+                        "quantity": 0,
+                        "revenue": 0,
+                        "sales": [],
+                    }
+                entry["items"][name]["quantity"] += item.quantity
+                entry["items"][name]["revenue"] += item.subtotal
+                entry["items"][name]["sales"].append(
+                    {
+                        "order_number": order.order_number,
+                        "sold_at": sold_at,
+                        "quantity": item.quantity,
+                        "subtotal": item.subtotal,
+                        "payment_method": order.get_payment_method_display(),
+                    }
+                )
+                entry["total"] += item.subtotal
+                entry["total_qty"] += item.quantity
+                grand_total_revenue += item.subtotal
+                grand_total_qty += item.quantity
+
+        ordered = [
+            {
+                "month_label": timezone.datetime(m["year"], m["month"], 1).strftime("%B %Y"),
+                "month": timezone.datetime(m["year"], m["month"], 1),
+                "total": m["total"],
+                "total_qty": m["total_qty"],
+                "items": sorted(m["items"].values(), key=lambda i: i["product_name"]),
+            }
+            for m in sorted(months.values(), key=lambda e: (e["year"], e["month"]), reverse=True)
+        ]
+
+        period_label = (
+            f"{ordered[0]['month_label']}" if ordered else timezone.now().strftime("%B %Y")
+        )
+
+        html = render_to_string(
+            "orders/balance_sheet.html",
+            {
+                "months": ordered,
+                "period_label": period_label,
+                "generated_at": timezone.now().strftime("%d %b %Y, %H:%M"),
+                "grand_total_qty": grand_total_qty,
+                "grand_total_revenue": grand_total_revenue,
+            },
+        )
+        filename = f"BENFIKAMOTO-BalanceSheet-{period_label.replace(' ', '-')}.html"
         response = HttpResponse(html, content_type="text/html")
         response["Content-Disposition"] = f'attachment; filename="{filename}"'
         return response

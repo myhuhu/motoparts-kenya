@@ -42,6 +42,10 @@ const adminService = {
   updateDeliveryFee: (id, payload) =>
     api.patch(`/admin/delivery-fees/${id}/`, payload).then((r) => r.data),
   deleteDeliveryFee: (id) => api.delete(`/admin/delivery-fees/${id}/`),
+
+  // Monthly sales balance sheet (admin)
+  balanceSheet: () =>
+    api.get("/orders/balance-sheet/", { responseType: "blob" }).then((r) => r.data),
 };
 
 export default adminService;

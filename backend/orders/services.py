@@ -12,7 +12,7 @@ TERMINAL_STATUSES = {"DELIVERED", "CANCELLED"}
 
 # A customer may only confirm receipt of an order that is actually on its way.
 CUSTOMER_CONFIRMABLE = {"SHIPPED"}
-# M-Pesa orders must be paid before goods move; cash-on-delivery may ship unpaid.
+# M-Pesa and card orders must be paid before goods move; cash-on-delivery may ship unpaid.
 NEEDS_PAID = {"PROCESSING", "SHIPPED", "DELIVERED"}
 
 
@@ -33,12 +33,12 @@ def can_transition(order, new_status):
         )
 
     if (
-        order.payment_method == "mpesa"
+        order.payment_method in ("mpesa", "card")
         and order.payment_status != "SUCCESS"
         and new_status in NEEDS_PAID
     ):
         return False, (
-            f"Cannot mark this order {new_status.lower()} because the M-Pesa "
+            f"Cannot mark this order {new_status.lower()} because the {order.get_payment_method_display()} "
             "payment has not been confirmed yet."
         )
 
@@ -156,7 +156,7 @@ def create_order_from_cart(user, validated_data):
         [OrderItem(order=order, **data) for data in order_items_data]
     )
 
-    # Cash on delivery orders are confirmed immediately; M-Pesa waits for callback.
+    # Cash on delivery orders are confirmed immediately; M-Pesa and card wait for payment.
     if order.payment_method == "cod":
         order.order_status = "CONFIRMED"
         order.save(update_fields=["order_status"])

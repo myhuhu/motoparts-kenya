@@ -1,4 +1,4 @@
-import { AlertTriangle, ClipboardList, Package, Plus, Truck, Users, Wallet } from "lucide-react";
+import { AlertTriangle, ClipboardList, Download, Package, Plus, Truck, Users, Wallet } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import LoadingSpinner from "../../components/LoadingSpinner";
@@ -21,6 +21,33 @@ export default function AdminDashboard() {
   const [stats, setStats] = useState(null);
   const [error, setError] = useState(false);
 
+  const downloadBalanceSheet = async () => {
+    try {
+      const blob = await adminService.balanceSheet();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "BENFIKAMOTO-Monthly-Balance-Sheet.html";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    } catch (err) {
+      let detail = "Could not download the balance sheet.";
+      if (err.response?.data) {
+        try {
+          const text = await err.response.data.text();
+          detail = `Could not download the balance sheet: ${text || err.response.data.detail || ""}`.trim();
+        } catch {
+          detail = `Could not download the balance sheet: ${err.response.data.detail || err.message || ""}`;
+        }
+      } else if (err.message) {
+        detail = `Could not download the balance sheet: ${err.message}`;
+      }
+      alert(detail);
+    }
+  };
+
   useEffect(() => {
     adminService.stats().then(setStats).catch(() => setError(true));
   }, []);
@@ -35,6 +62,7 @@ export default function AdminDashboard() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 className="font-display text-3xl font-semibold">Overview</h2>
         <Link to="/admin/products/new" className="btn-primary !py-2 text-sm"><Plus size={16} /> Add Product</Link>
+        <button onClick={downloadBalanceSheet} className="btn-secondary !py-2 text-sm flex items-center gap-2"><Download size={16} /> Monthly Balance Sheet</button>
       </div>
 
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-3 xl:grid-cols-6">

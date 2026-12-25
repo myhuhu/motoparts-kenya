@@ -10,6 +10,7 @@ from .views import (
     OrderListCreateView,
     OrderStatusUpdateView,
     ReceiptView,
+    MonthlySalesBalanceSheetView,
 )
 
 urlpatterns = [
@@ -20,4 +21,5 @@ urlpatterns = [
     path("<int:pk>/status/", OrderStatusUpdateView.as_view(), name="order_status_update"),
     path("<int:pk>/confirm-delivery/", ConfirmDeliveryView.as_view(), name="order_confirm_delivery"),
     path("<int:pk>/receipt/", ReceiptView.as_view(), name="order_receipt"),
+    path("balance-sheet/", MonthlySalesBalanceSheetView.as_view(), name="order_balance_sheet"),
 ]

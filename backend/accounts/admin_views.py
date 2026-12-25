@@ -17,7 +17,7 @@ LOW_STOCK_THRESHOLD = 5
 
 
 def revenue_orders():
-    """Orders that count as revenue: paid via M-Pesa, or cash-on-delivery once delivered."""
+    """Orders that count as revenue: paid via M-Pesa/Card (SUCCESS), or cash-on-delivery once delivered."""
     return Order.objects.filter(
         Q(payment_status="SUCCESS") | Q(payment_method="cod", order_status="DELIVERED")
     )

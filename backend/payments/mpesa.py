@@ -8,7 +8,7 @@ Flow:
   3. handle_callback()       -> Safaricom posts the result here; this is the
                                  ONLY place a payment is ever marked SUCCESS.
 
-IMPORTANT: a successfully *submitted* STK push only means the prompt reached
+IMPORTANT: a successfully submitted STK push only means the prompt reached
 the phone. It does NOT mean the customer paid. Never mark an order paid until
 handle_callback() processes ResultCode == 0.
 """
@@ -16,6 +16,7 @@ import base64
 import logging
 from datetime import datetime, timedelta
 from decimal import Decimal, InvalidOperation
+from django.utils import timezone
 
 import requests
 from django.conf import settings
@@ -102,8 +103,12 @@ def _request_access_token():
         ) from exc
 
 
+from zoneinfo import ZoneInfo
+
 def generate_timestamp():
-    return datetime.now().strftime("%Y%m%d%H%M%S")
+    return datetime.now(
+        ZoneInfo("Africa/Nairobi")
+    ).strftime("%Y%m%d%H%M%S")
 
 
 def generate_password(timestamp):
@@ -159,49 +164,91 @@ def initiate_stk_push(order, phone_number):
     headers = {"Authorization": f"Bearer {access_token}"}
     url = f"{_base_url()}/mpesa/stkpush/v1/processrequest"
 
-    response = requests.post(url, json=payload, headers=headers, timeout=30)
+
+    try:
+        response = requests.post(
+            url,
+            json=payload,
+            headers={
+                "Authorization": f"Bearer {access_token}",
+                "Content-Type": "application/json",
+            },
+            timeout=30,
+        )
+    except requests.RequestException as exc:
+        logger.exception("Daraja STK Push connection failed")
+        raise DarajaError(
+            f"Could not connect to Safaricom: {exc}"
+        ) from exc
+
     try:
         data = response.json()
     except ValueError as exc:
+        logger.error(
+            "Daraja STK Push returned non-JSON. HTTP %s",
+            response.status_code,
+        )
         raise DarajaError(
-            f"Daraja returned a non-JSON response (HTTP {response.status_code}). "
-            "Check MPESA_CONSUMER_KEY / MPESA_CONSUMER_SECRET and MPESA_ENVIRONMENT."
+            f"Invalid response from Daraja (HTTP {response.status_code})"
         ) from exc
 
-    # Daraja returns two different shapes: an accepted/queued push uses
-    # ResponseCode/ResponseDescription, while a hard rejection uses
-    # errorCode/errorMessage (often with HTTP 500). Read both.
-    response_code = str(data.get("ResponseCode", data.get("errorCode", "")))
-    description = data.get("ResponseDescription") or data.get("errorMessage") or ""
-    accepted = data.get("ResponseCode") == "0"
+    # Log the response, but NEVER log the password or access token.
+    logger.info(
+        "Daraja STK Push response: HTTP %s, response=%s",
+        response.status_code,
+        data,
+    )
+
+    response_code = str(
+        data.get("ResponseCode", data.get("errorCode", ""))
+    )
+
+    description = (
+        data.get("ResponseDescription")
+        or data.get("errorMessage")
+        or ""
+    )
+
+    checkout_id = data.get("CheckoutRequestID")
+
+    accepted = (
+        response.status_code == 200
+        and response_code == "0"
+        and bool(checkout_id)
+    )
 
     payment = Payment.objects.create(
         order=order,
         phone_number=phone,
         amount=order.total,
         merchant_request_id=data.get("MerchantRequestID", ""),
-        checkout_request_id=data.get("CheckoutRequestID", ""),
-        status="PENDING",
+        checkout_request_id=checkout_id or None,
+        status="PENDING" if accepted else "FAILED",
+        result_code="" if accepted else response_code,
         result_description=description,
     )
 
     if not accepted:
-        # Daraja refused the request outright (bad credentials/passkey, unactivated
-        # paybill, invalid MSISDN...). No prompt reached the phone, so there will
-        # never be a callback - don't leave the payment stuck on PENDING.
         if not description:
-            description = f"Daraja rejected the request (code {response_code or 'unknown'})"
-        logger.warning("STK push submission failed for order %s: %s", order.order_number, data)
-        payment.status = "FAILED"
-        payment.result_code = response_code
+            description = (
+                f"Daraja rejected the STK Push. "
+                f"HTTP {response.status_code}, code {response_code or 'unknown'}"
+            )
+
         payment.result_description = description
-        payment.save(update_fields=["status", "result_code", "result_description"])
+        payment.save(
+            update_fields=["result_description"]
+        )
+
+        logger.error(
+            "STK Push rejected for order %s: %s",
+            order.order_number,
+            data,
+        )
+
         raise DarajaError(description)
 
     return payment, data
-
-
-@transaction.atomic
 def handle_callback(callback_body):
     """
     Idempotently process the Daraja callback payload. Safe to call more than

@@ -1,5 +1,11 @@
 export const formatKsh = (value) => `KSh ${Number(value || 0).toLocaleString("en-KE")}`;
 
+export const paymentMethodLabel = (method) => ({
+  mpesa: "M-Pesa",
+  cod: "Cash on Delivery",
+  card: "Card",
+}[method] || method);
+
 export const formatDate = (iso) =>
   new Date(iso).toLocaleDateString("en-KE", { year: "numeric", month: "short", day: "numeric" });
 
