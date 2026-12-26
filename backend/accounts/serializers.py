@@ -16,11 +16,12 @@ class RegisterSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = User
-        fields = ["id", "username", "email", "password", "first_name", "last_name", "phone"]
+        fields = ["id", "username", "email", "password", "first_name", "last_name", "phone", "national_id", "is_staff"]
 
     def create(self, validated_data):
         password = validated_data.pop("password")
-        user = User(**validated_data)
+        is_staff = validated_data.pop("is_staff", False)
+        user = User(**validated_data, is_staff=is_staff)
         user.set_password(password)
         user.save()
         return user

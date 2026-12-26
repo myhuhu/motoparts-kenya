@@ -5,6 +5,7 @@ import { useToast } from "../context/ToastContext";
 
 export default function Login() {
   const [form, setForm] = useState({ username: "", password: "" });
+  const [showPassword, setShowPassword] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const { login } = useAuth();
   const { showToast } = useToast();
@@ -39,13 +40,20 @@ export default function Login() {
         </div>
         <form onSubmit={handleSubmit} className="card space-y-3 p-6">
           <input required autoFocus placeholder="Username" value={form.username} onChange={(e) => setForm({ ...form, username: e.target.value })} className="input-field" />
-          <input required type="password" placeholder="Password" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} className="input-field" />
+          <div className="relative">
+            <input required type={showPassword ? "text" : "password"} placeholder="Password" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} className="input-field pr-16" />
+            <button type="button" onClick={() => setShowPassword((s) => !s)} className="absolute right-2 top-1/2 -translate-y-1/2 text-xs text-white/60">
+              {showPassword ? "Hide" : "Show"}
+            </button>
+          </div>
           <button type="submit" disabled={submitting} className="btn-primary mt-1 w-full !py-2.5 disabled:opacity-50">
             {submitting ? "Logging in..." : "Login"}
           </button>
           <p className="pt-1 text-center text-sm text-white/50">
             Don't have an account?{" "}
-            <Link to="/register" className="text-ember-500 hover:underline">Register</Link>
+            <Link to="/register" className="text-ember-500 hover:underline">Register as customer</Link>
+            {" or "}
+            <Link to="/register?role=staff" className="text-ember-500 hover:underline">staff</Link>
           </p>
         </form>
       </div>
