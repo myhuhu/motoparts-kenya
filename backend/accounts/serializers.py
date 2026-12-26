@@ -17,11 +17,12 @@ class RegisterSerializer(serializers.ModelSerializer):
     class Meta:
         model = User
         fields = ["id", "username", "email", "password", "first_name", "last_name", "phone", "national_id", "is_staff"]
+        # Staff access is granted by an admin in Django admin, never by the sign-up request.
+        read_only_fields = ["is_staff"]
 
     def create(self, validated_data):
         password = validated_data.pop("password")
-        is_staff = validated_data.pop("is_staff", False)
-        user = User(**validated_data, is_staff=is_staff)
+        user = User(**validated_data)
         user.set_password(password)
         user.save()
         return user
