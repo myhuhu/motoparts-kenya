@@ -20,8 +20,8 @@ export default function Register() {
     setSubmitting(true);
     try {
       await register(form);
-      showToast("Account created successfully.");
-      navigate(form.is_staff ? "/admin" : "/dashboard");
+      showToast(form.is_staff ? "Account created. Staff access starts once an admin approves it." : "Account created successfully.");
+      navigate("/dashboard");
     } catch (err) {
       const data = err.response?.data;
       const message = data ? Object.values(data)[0] : "Registration failed.";
