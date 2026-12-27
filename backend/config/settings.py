@@ -214,3 +214,12 @@ def _load_delivery_fees():
 
 DELIVERY_FEES = _load_delivery_fees()
 DEFAULT_DELIVERY_FEE = int(os.getenv("DEFAULT_DELIVERY_FEE", "500"))
+
+# With DEBUG=False Django logs nothing to the console by default, so a 500 leaves
+# no traceback in the deploy logs.
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "handlers": {"console": {"class": "logging.StreamHandler"}},
+    "loggers": {"django.request": {"handlers": ["console"], "level": "ERROR", "propagate": False}},
+}
