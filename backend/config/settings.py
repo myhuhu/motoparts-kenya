@@ -164,10 +164,20 @@ CSRF_TRUSTED_ORIGINS = os.getenv(
 ).split(",")
 
 # --- M-Pesa Daraja settings ---
-MPESA_CONSUMER_KEY = os.getenv("MPESA_CONSUMER_KEY", "")
-MPESA_CONSUMER_SECRET = os.getenv("MPESA_CONSUMER_SECRET", "")
-MPESA_SHORTCODE = os.getenv("MPESA_SHORTCODE", "174379")
-MPESA_PASSKEY = os.getenv("MPESA_PASSKEY", "")
+def _first_env(*names, default=""):
+    """Return the first of these environment variables that has a value."""
+    for name in names:
+        value = os.getenv(name, "").strip()
+        if value:
+            return value
+    return default
+
+
+# The second name in each pair is what the Railway service's variables are called.
+MPESA_CONSUMER_KEY = _first_env("MPESA_CONSUMER_KEY", "Consumer_Key")
+MPESA_CONSUMER_SECRET = _first_env("MPESA_CONSUMER_SECRET", "Consumer_Secret")
+MPESA_SHORTCODE = _first_env("MPESA_SHORTCODE", "Shortcode_Key", default="174379")
+MPESA_PASSKEY = _first_env("MPESA_PASSKEY", "Passkey")
 MPESA_CALLBACK_URL = os.getenv("MPESA_CALLBACK_URL", "")
 MPESA_ENVIRONMENT = os.getenv("MPESA_ENVIRONMENT", "sandbox")
 
