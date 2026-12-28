@@ -122,10 +122,18 @@ STATICFILES_STORAGE = "whitenoise.storage.CompressedManifestStaticFilesStorage"
 MEDIA_URL = "/media/"
 MEDIA_ROOT = BASE_DIR / "media"
 
-# Cloudinary (persistent media storage for Railway/production). Set CLOUDINARY_URL
-# (cloudinary://api_key:api_secret@cloud_name) in .env to enable; otherwise fall
-# back to local filesystem storage.
-if os.getenv("CLOUDINARY_URL", "").strip():
+# Cloudinary (persistent media storage for Railway/production). Set either
+# CLOUDINARY_URL (cloudinary://api_key:api_secret@cloud_name) or all of
+# CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY and CLOUDINARY_API_SECRET to enable;
+# otherwise fall back to local filesystem storage.
+_cloudinary_keys = {
+    key: os.getenv(f"CLOUDINARY_{key}", "").strip()
+    for key in ("CLOUD_NAME", "API_KEY", "API_SECRET")
+}
+if all(_cloudinary_keys.values()):
+    DEFAULT_FILE_STORAGE = "cloudinary_storage.storage.MediaCloudinaryStorage"
+    CLOUDINARY_STORAGE = _cloudinary_keys
+elif os.getenv("CLOUDINARY_URL", "").strip():
     DEFAULT_FILE_STORAGE = "cloudinary_storage.storage.MediaCloudinaryStorage"
     CLOUDINARY_STORAGE = {"CLOUDINARY_URL": os.getenv("CLOUDINARY_URL")}
 
